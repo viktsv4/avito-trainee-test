@@ -1,12 +1,32 @@
+networks:
+  avito-network:
+    driver: bridge
+
 services:
+  avito:
+    build:
+      context: ./
+      dockerfile: ./cmd/Dockerfile
+    container_name: avito
+    networks:
+      - avito-network
+    env_file:
+      - ./.env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres  # Добавьте эту строку
+
   postgres:
     image: postgres:15
     environment:
       POSTGRES_DB: pr_service
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
+    networks:
+      - avito-network
     ports:
-      - "5435:5432"
+      - "5435:5432"  # 5435 на хосте -> 5432 в контейнере
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./migrations:/docker-entrypoint-initdb.d
